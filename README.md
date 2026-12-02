@@ -1,5 +1,15 @@
 <!-- Improved compatibility of back to top link: See: https://github.com/othneildrew/Best-README-Template/pull/73 -->
 <a name="readme-top"></a>
+
+> [!WARNING]
+> **This template is deprecated and will be archived.** Java and Kotlin projects now share a single
+> template: **[NeoTamia/kotlin-template](https://github.com/NeoTamia/kotlin-template)**. Create new
+> projects from it.
+>
+> Projects already generated from java-template can keep receiving updates by pointing
+> `source` in their `.github/template-sync.yml` to `NeoTamia/kotlin-template`. Its `CONTRIBUTING.md`
+> has a "Migrating from java-template" section with the exact steps.
+
 <!--
 *** Thanks for checking out the Best-README-Template. If you have a suggestion
 *** that would make this better, please fork the repo and create a pull request
