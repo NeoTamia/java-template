@@ -1,5 +1,109 @@
 <!-- Improved compatibility of back to top link: See: https://github.com/othneildrew/Best-README-Template/pull/73 -->
 <a name="readme-top"></a>
+
+> [!WARNING]
+> **This template is archived.** Java and Kotlin projects now share a single template:
+> **[NeoTamia/kotlin-template](https://github.com/NeoTamia/kotlin-template)**. Create new projects
+> from it.
+>
+> Projects already generated from java-template move over by hand, once: see
+> [Moving to kotlin-template](#moving-to-kotlin-template) below.
+
+## Moving to kotlin-template
+
+The two templates share no commit, so `template-sync` cannot switch a generated project over by
+itself. These steps do by hand what a fresh generation from `kotlin-template` would have done.
+
+**Before you start**, note the SHA of `NeoTamia/kotlin-template`'s `dev` branch: it is both the
+version you copy in step 1 and the baseline the sync starts from in step 4.
+
+### 1. Take the build logic from kotlin-template
+
+Generate a throwaway project from `kotlin-template` **with your repository's name** (so the setup
+writes your name into the build), then copy these into your repository:
+
+- `buildSrc/`: **replace** the directory (delete yours first). Otherwise the old
+  `<slug>-build.gradle.kts` stays and the build fails on the missing Shadow plugin.
+- `gradle/`, wrapper included. This overwrites `gradle/libs.versions.toml`: add your own entries
+  back.
+- `build.gradle.kts`, `settings.gradle.kts`.
+- `gradle.properties`, keeping your own `version=` line.
+- The other files the sync manages, so future template changes merge cleanly: `.editorconfig`,
+  `.github/renovate.json5`, `.github/ISSUE_TEMPLATE/`, `.github/PULL_REQUEST_TEMPLATE.md`,
+  `AGENTS.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`.
+
+### 2. Point `TEMPLATE_GROUP` at the package you already have
+
+`kotlin-template`'s setup strips the `NT` prefix from the package (`NTConfig` →
+`re.neotamia.config`); this template kept it. In `buildSrc/src/main/kotlin/TemplateCoordinates.kt`,
+put back the package your sources declare, for example:
+
+```kotlin
+const val TEMPLATE_GROUP = "re.neotamia.ntconfig"
+```
+
+### 3. Give each module its convention
+
+The single `<slug>-build` plugin is replaced by one convention per concern:
+
+| Module | Plugin |
+| --- | --- |
+| plain Java | `id("<slug>-java")` |
+| Java whose tests are Kotlin | `id("<slug>-kotlin-tests")` |
+| production Kotlin that ships the stdlib | `id("<slug>-kotlin")` |
+| production Kotlin whose consumers provide the stdlib | `id("<slug>-kotlin-provided")` |
+| mixed Java and Kotlin (`src/main/java` and `src/main/kotlin`) | `id("<slug>-kotlin")` |
+
+Remove `extra["publish"] = true` (no longer read) and add `id("<slug>-publish")` to the modules that
+must be published: nothing is published by default any more.
+
+The old convention built a fat JAR for every module. Only a runnable module gets one now: add
+`id("<slug>-application")` after its language convention and set its main class (for a top-level
+Kotlin `fun main()` in `Main.kt`, the class is `MainKt`):
+
+```kotlin
+plugins {
+    id("<slug>-java")   // or id("<slug>-kotlin")
+    id("<slug>-application")
+}
+
+application {
+    mainClass.set("re.…")
+}
+```
+
+Shadow is on the `buildSrc` classpath now: a module that still applies it directly must drop the
+version, since `id("com.gradleup.shadow") version "…"` fails with "plugin is already on the
+classpath".
+
+### 4. Reconnect the sync
+
+When a repository syncs, only `source`, `source_ref`, `prefer_branch`, `source_sha`,
+`local_exclude` and `local_exclude_parent` are read from its own `.github/template-sync.yml`; the rest of the file only matters if the repository is itself a
+template. The simplest is to replace the file with `kotlin-template`'s copy, then set:
+
+```yaml
+source: NeoTamia/kotlin-template
+source_sha: <the kotlin-template dev SHA you copied from>
+```
+
+Delete `.github/template-sync-state.json` if you have one: it names `java-template`, and the sync
+refuses a state that belongs to another template.
+
+### 5. Add Kotlin files to the workflows
+
+`.github/workflows/**` is never synced, so add `'**.kt'` next to `'**.java'` in the `paths:` lists
+of `test.yml` and `lint.yml`.
+
+### Then
+
+```bash
+./gradlew spotlessApply clean build
+```
+
+The first sync afterwards only records the baseline (it commits `.github/template-sync-state.json`);
+from then on the daily sync brings `kotlin-template`'s changes as usual.
+
 <!--
 *** Thanks for checking out the Best-README-Template. If you have a suggestion
 *** that would make this better, please fork the repo and create a pull request
