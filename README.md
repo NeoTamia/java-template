@@ -2,9 +2,9 @@
 <a name="readme-top"></a>
 
 > [!WARNING]
-> **This template is deprecated and will be archived.** Java and Kotlin projects now share a single
-> template: **[NeoTamia/kotlin-template](https://github.com/NeoTamia/kotlin-template)**. Create new
-> projects from it.
+> **This template is archived.** Java and Kotlin projects now share a single template:
+> **[NeoTamia/kotlin-template](https://github.com/NeoTamia/kotlin-template)**. Create new projects
+> from it.
 >
 > Projects already generated from java-template move over by hand, once: see
 > [Moving to kotlin-template](#moving-to-kotlin-template) below.
@@ -30,7 +30,7 @@ writes your name into the build), then copy these into your repository:
 - `gradle.properties`, keeping your own `version=` line.
 - The other files the sync manages, so future template changes merge cleanly: `.editorconfig`,
   `.github/renovate.json5`, `.github/ISSUE_TEMPLATE/`, `.github/PULL_REQUEST_TEMPLATE.md`,
-  `AGENTS.md`, `CONTRIBUTING.md`.
+  `AGENTS.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`.
 
 ### 2. Point `TEMPLATE_GROUP` at the package you already have
 
@@ -52,14 +52,34 @@ The single `<slug>-build` plugin is replaced by one convention per concern:
 | Java whose tests are Kotlin | `id("<slug>-kotlin-tests")` |
 | production Kotlin that ships the stdlib | `id("<slug>-kotlin")` |
 | production Kotlin whose consumers provide the stdlib | `id("<slug>-kotlin-provided")` |
+| mixed Java and Kotlin (`src/main/java` and `src/main/kotlin`) | `id("<slug>-kotlin")` |
 
 Remove `extra["publish"] = true` (no longer read) and add `id("<slug>-publish")` to the modules that
 must be published: nothing is published by default any more.
 
+The old convention built a fat JAR for every module. Only a runnable module gets one now: add
+`id("<slug>-application")` after its language convention and set its main class (for a top-level
+Kotlin `fun main()` in `Main.kt`, the class is `MainKt`):
+
+```kotlin
+plugins {
+    id("<slug>-java")   // or id("<slug>-kotlin")
+    id("<slug>-application")
+}
+
+application {
+    mainClass.set("re.…")
+}
+```
+
+Shadow is on the `buildSrc` classpath now: a module that still applies it directly must drop the
+version, since `id("com.gradleup.shadow") version "…"` fails with "plugin is already on the
+classpath".
+
 ### 4. Reconnect the sync
 
-When a repository syncs, only `source`, `source_ref`, `prefer_branch` and `source_sha` are read from
-its own `.github/template-sync.yml`; the rest of the file only matters if the repository is itself a
+When a repository syncs, only `source`, `source_ref`, `prefer_branch`, `source_sha`,
+`local_exclude` and `local_exclude_parent` are read from its own `.github/template-sync.yml`; the rest of the file only matters if the repository is itself a
 template. The simplest is to replace the file with `kotlin-template`'s copy, then set:
 
 ```yaml
